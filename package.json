@@ -1,0 +1,28 @@
+{
+  "name": "click-to-edit-cms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small click-to-edit content editor for a static Next.js site, using invisible zero-width tags.",
+  "license": "MIT",
+  "author": "Bawan Goran",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}
