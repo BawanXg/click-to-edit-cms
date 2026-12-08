@@ -138,6 +138,6 @@ site fetches on load), images, and adding or reordering list items.
 
 ---
 
-Built by Bawan Goran — based on the CMS I built for a client's production site.
+Built by Bawan Goran. It's a simpler version of the CMS I made for a client's live website.
 
 Licensed under the [MIT License](LICENSE).
