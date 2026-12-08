@@ -47,8 +47,8 @@ describe("stega", () => {
 
     expect(decodePath(tagged.title)).toBe("title");
     expect(decodePath(tagged.items[0].name)).toBe("items.0.name");
-    expect(tagged.items[0].price).toBe(2); // numbers are untouched
-    expect(tagged.email).toBe("a@b.example"); // email is never tagged
-    expect(doc.title).toBe("Hi"); // the original is not mutated
+    expect(tagged.items[0].price).toBe(2);
+    expect(tagged.email).toBe("a@b.example");
+    expect(doc.title).toBe("Hi");
   });
 });

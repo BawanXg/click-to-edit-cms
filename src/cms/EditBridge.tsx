@@ -5,31 +5,21 @@ import type { Patches } from "./patches";
 import { readMessage, type ToEditor, type ToPreview } from "./protocol";
 import { decodePath } from "./stega";
 
-/**
- * Runs inside the preview iframe only. It:
- *  - outlines the field under the mouse,
- *  - on click, works out which content path was clicked and tells the editor,
- *  - receives the editor's patches and hands them to <ContentProvider>.
- */
-
 type Box = { top: number; left: number; width: number; height: number };
 
 type Props = {
   onPatches: (patches: Patches) => void;
-  /** Changes whenever the content re-renders, so the outlines are re-measured. */
+
   renderKey: unknown;
 };
 
-/** Finds the nearest element (from `target` upwards) that belongs to a content field. */
 function findField(target: EventTarget | null): { path: string; element: Element } | null {
   let element = target instanceof Element ? target : null;
 
   while (element && element !== document.body) {
-    // 1. Values that cannot carry a tag are marked with an attribute.
     const attr = element.getAttribute("data-cms-path");
     if (attr) return { path: attr, element };
 
-    // 2. Otherwise look for a tag in the element's own text.
     for (const node of element.childNodes) {
       if (node.nodeType !== Node.TEXT_NODE) continue;
       const path = decodePath(node.textContent ?? "");
@@ -68,7 +58,6 @@ export function EditBridge({ onPatches, renderKey }: Props) {
     };
 
     const onClick = (event: MouseEvent) => {
-      // In the preview, clicks select text instead of following links.
       event.preventDefault();
       event.stopPropagation();
       const field = findField(event.target);
@@ -104,7 +93,6 @@ export function EditBridge({ onPatches, renderKey }: Props) {
     };
   }, [onPatches]);
 
-  // After every content update the edited text may have changed size.
   useLayoutEffect(() => {
     setHoverBox(measure(hovered.current));
     setSelectBox(measure(selected.current));

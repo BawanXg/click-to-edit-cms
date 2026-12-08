@@ -1,9 +1,9 @@
 # Click-to-edit CMS
 
-A small visual editor for a static Next.js site. Open the editor, click any
-text on the page, type, and the page updates as you type. No admin forms to
-build and no list of fields to register: if a component renders a piece of
-content, that piece can be edited.
+A small visual editor for a static Next.js site. You open the editor, click
+any text on the page and change it, and the page updates while you type. I
+first built this idea for a client's website so they could edit it without
+me, and this is a smaller public version of it.
 
 **Live demo:** https://bawanxg.github.io/click-to-edit-cms/ (the editor is at
 [`/admin/`](https://bawanxg.github.io/click-to-edit-cms/admin/))
@@ -16,21 +16,19 @@ prices, an about section, opening hours and contact details.
 
 ## How it works
 
-1. **One content object.** Every word on the site lives in
-   [`src/content.ts`](src/content.ts), a single typed object.
-2. **Edits are patches.** An edit is saved as `path → new value`, for
-   example `{ "menu.items.1.price": 5.25 }`. Patches are laid over the
-   content object without changing it ([`src/cms/patches.ts`](src/cms/patches.ts)).
-3. **Invisible tags.** The editor shows the site in an iframe with
-   `?edit=1`. In that mode every string gets a few zero-width characters
-   appended that spell out its path ([`src/cms/stega.ts`](src/cms/stega.ts)).
-   They take up no space on screen, but they are in the DOM.
-4. **Click to find the field.** When you click text in the preview, the
-   iframe reads the tag back out of the clicked text and tells the editor
-   which path it belongs to, using `postMessage`.
-5. **Values that cannot be tagged** (the prices, which are numbers, and
-   the email, which is used in a `mailto:` link) carry a
-   `data-cms-path` attribute instead.
+1. All the text on the site is in one typed object,
+   [`src/content.ts`](src/content.ts).
+2. An edit is saved as a patch: `path → new value`, for example
+   `{ "menu.items.1.price": 5.25 }`. Patches go on top of the content object
+   without changing it ([`src/cms/patches.ts`](src/cms/patches.ts)).
+3. The editor shows the site in an iframe with `?edit=1`. In that mode every
+   string gets a few zero-width characters added to the end that spell out
+   its path ([`src/cms/stega.ts`](src/cms/stega.ts)). You can't see them, but
+   they are in the page.
+4. When you click text in the preview, the iframe reads that hidden path from
+   the text you clicked and sends it to the editor with `postMessage`.
+5. Prices (numbers) and the email (used in a `mailto:` link) can't hold
+   hidden characters, so they get a `data-cms-path` attribute instead.
 
 ```mermaid
 sequenceDiagram
@@ -52,7 +50,7 @@ sequenceDiagram
     P->>C: re-apply patches, re-render
 ```
 
-What a tagged string looks like (the tag is shown here as `[…]`):
+What a tagged string looks like:
 
 ```
 "Juniper Café" + START + 4 invisible digits per byte of "hero.title" + END
@@ -117,27 +115,31 @@ tests/
 
 ## Design notes
 
-- **Why zero-width characters instead of wrapping text in `<span>`s?**
-  Components stay plain: `<h1>{hero.title}</h1>`. The tag travels inside the
-  string itself, through any component, without changing the markup.
-- **Why patches instead of saving the whole object?** The code stays the
-  source of truth. If a developer later fixes a typo in a field nobody has
-  edited, the fix still shows up.
-- **Why are the characters "non-joining"?** Zero-width joiners change how
-  Arabic-script letters are drawn. The four digit characters used here do not.
-- **Safety.** Patches can only replace values that already exist and must
-  keep the same type, paths like `__proto__` are refused, and messages are
-  only accepted from the same origin.
+I used zero-width characters instead of wrapping text in `<span>`s so the
+components stay normal (`<h1>{hero.title}</h1>`). The tag just travels inside
+the string.
+
+Edits are saved as patches instead of saving the whole object, so the code is
+still the main source. If I fix a typo in a field nobody edited, the fix
+still shows up.
+
+The four characters used for the tag are "non-joining" ones. Zero-width
+joiners would change how Arabic and Kurdish letters are drawn, and these
+don't.
+
+For safety, a patch can only replace a value that already exists and has to
+keep the same type, paths like `__proto__` are refused, and messages are only
+accepted from the same origin.
 
 ## Limits of this demo
 
-This is a teaching-sized version. It edits text and numbers only, and it
+This demo is kept small on purpose. It edits text and numbers only, and it
 saves to localStorage. A production version would add a login, a server
 endpoint that publishes the patch file (for example as a `content.json` the
 site fetches on load), images, and adding or reordering list items.
 
 ---
 
-Built by Bawan Goran. It's a simpler version of the CMS I made for a client's live website.
+Built by Bawan Goran ([@BawanXg](https://github.com/BawanXg)).
 
 Licensed under the [MIT License](LICENSE).

@@ -3,11 +3,6 @@
 import Link from "next/link";
 import { useContent } from "@/cms/useContent";
 
-/**
- * The public one-page site. Every piece of text comes from useContent(), so
- * each one can be clicked and edited in /admin. Nothing here knows about the
- * editor except `fieldAttr`, used for values that cannot carry a tag.
- */
 export function CafePage() {
   const { content, editMode, fieldAttr } = useContent();
   const { hero, menu, about, hours, contact, footer } = content;
@@ -33,7 +28,6 @@ export function CafePage() {
             <li key={i} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-200">
               <h3 className="font-serif text-xl font-semibold">{item.name}</h3>
               <p className="mt-2 text-sm text-stone-600">{item.description}</p>
-              {/* A number cannot carry a text tag, so it is marked with an attribute. */}
               <p className="mt-4 font-semibold text-emerald-800" {...fieldAttr(`menu.items.${i}.price`)}>
                 €{item.price.toFixed(2)}
               </p>
@@ -67,7 +61,6 @@ export function CafePage() {
           <address className="mt-6 space-y-2 not-italic">
             <p>{contact.address}</p>
             <p>
-              {/* The email is used inside the href, so it is never tagged (see UNTAGGED_KEYS). */}
               <a
                 href={`mailto:${contact.email}`}
                 className="text-emerald-800 underline"
@@ -85,7 +78,6 @@ export function CafePage() {
         {footer.note}
       </footer>
 
-      {/* Not part of the café's content: a way into the demo's editor. */}
       {!editMode && (
         <Link
           href="/admin/"

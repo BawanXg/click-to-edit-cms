@@ -1,17 +1,7 @@
-/**
- * Every word on the site lives here, in one typed object.
- *
- * The page components never hard-code text: they read it from this object
- * (with any saved edits applied on top, see src/cms/patches.ts). That is what
- * makes every field editable from /admin without extra wiring.
- *
- * Juniper Café is a fictional business made up for this demo.
- */
-
 export type MenuItem = {
   name: string;
   description: string;
-  /** In euros. A number, so it is rendered with a data attribute, not a tag. */
+
   price: number;
 };
 
@@ -42,7 +32,7 @@ export type SiteContent = {
   contact: {
     heading: string;
     address: string;
-    /** Used inside a mailto: link, so it must never carry an invisible tag. */
+
     email: string;
     phone: string;
   };

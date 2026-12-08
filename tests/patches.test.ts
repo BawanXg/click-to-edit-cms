@@ -25,7 +25,7 @@ describe("setAt", () => {
 
     expect(next.menu.items[0].name).toBe("Coffee");
     expect(base.menu.items[0].name).toBe("Tea");
-    expect(next.hero).toBe(base.hero); // same object, not a copy
+    expect(next.hero).toBe(base.hero);
     expect(next.menu.items[1]).toBe(base.menu.items[1]);
     expect(Array.isArray(next.menu.items)).toBe(true);
   });

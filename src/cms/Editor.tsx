@@ -9,7 +9,6 @@ import { loadPatches, savePatches } from "./storage";
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const PREVIEW_URL = `${BASE_PATH}/?edit=1`;
 
-/** A readable name for a path: "menu.items.1.price" -> "Menu › #2 › Price" */
 export function labelFor(path: string): string {
   return path
     .split(".")
@@ -18,17 +17,12 @@ export function labelFor(path: string): string {
     .join(" › ");
 }
 
-/**
- * The /admin page: the site in an iframe on the left, the field you clicked
- * on the right.
- */
 export function Editor() {
   const frame = useRef<HTMLIFrameElement>(null);
   const [patches, setPatches] = useState<Patches>({});
   const [loaded, setLoaded] = useState(false);
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
-  // Bumped when a field changes from outside its input (undo, reset, import),
-  // so the input re-reads its value.
+
   const [revision, setRevision] = useState(0);
   const [importError, setImportError] = useState<string | null>(null);
 
@@ -38,20 +32,17 @@ export function Editor() {
     frame.current?.contentWindow?.postMessage(message, window.location.origin);
   }, []);
 
-  // Load saved edits once, on the client.
   useEffect(() => {
     setPatches(loadPatches());
     setLoaded(true);
   }, []);
 
-  // Every change: save it and show it in the preview.
   useEffect(() => {
     if (!loaded) return;
     savePatches(patches);
     sendToPreview({ type: "cms:patches", patches });
   }, [loaded, patches, sendToPreview]);
 
-  // Messages from the preview.
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return;
@@ -90,7 +81,7 @@ export function Editor() {
 
   const importJson = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    event.target.value = ""; // allow importing the same file twice
+    event.target.value = "";
     if (!file) return;
     try {
       setPatches(readPatchFile(JSON.parse(await file.text())));
@@ -199,9 +190,7 @@ type FieldPanelProps = {
   onClose: () => void;
 };
 
-/** The input for one field. Text gets a text box, numbers a number box. */
 function FieldPanel({ path, value, isChanged, onChange, onUndo, onClose }: FieldPanelProps) {
-  // The input's own text, so a half-typed number like "3." is not lost.
   const [draft, setDraft] = useState(String(value ?? ""));
   const isNumber = typeof value === "number";
   const isLong = typeof value === "string" && value.length > 60;
